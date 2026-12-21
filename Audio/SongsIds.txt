@@ -1,0 +1,15 @@
+Main Levels :
+"3Dash-DS\Audio\Misc\MenuLoop.wav"  = Id 1
+"3Dash-DS\Audio\Misc\Practice.wav"  = Id 2
+"3Dash-DS\Audio\MainLevels\DelightfulDance.wav"  = Id 3
+"3Dash-DS\Audio\MainLevels\Overworld.wav"  = Id 4
+"3Dash-DS\Audio\MainLevels\BlipStream.wav"  = Id 5
+"3Dash-DS\Audio\MainLevels\MTA.wav"  = Id 6
+"3Dash-DS\Audio\MainLevels\Electrobrawl.wav"  = Id 7
+"3Dash-DS\Audio\MainLevels\TheShadowSiege.wav"  = Id 8
+Extra Levels :
+"3Dash-DS\Audio\MainLevels\AmpItUp.wav"  = Id 9
+"3Dash-DS\Audio\MainLevels\CosmicGrowl.wav"  = Id 10
+"3Dash-DS\Audio\MainLevels\MoonRaiders.wav"  = Id 11
+Editor Bonus Songs :
+Wil add later to laszy now :3
