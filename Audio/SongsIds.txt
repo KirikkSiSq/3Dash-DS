@@ -1,15 +1,33 @@
-Main Levels :
+Misc :
 "3Dash-DS\Audio\Misc\MenuLoop.wav"  = Id 1
 "3Dash-DS\Audio\Misc\Practice.wav"  = Id 2
+Main Levels :
 "3Dash-DS\Audio\MainLevels\DelightfulDance.wav"  = Id 3
 "3Dash-DS\Audio\MainLevels\Overworld.wav"  = Id 4
 "3Dash-DS\Audio\MainLevels\BlipStream.wav"  = Id 5
 "3Dash-DS\Audio\MainLevels\MTA.wav"  = Id 6
 "3Dash-DS\Audio\MainLevels\Electrobrawl.wav"  = Id 7
 "3Dash-DS\Audio\MainLevels\TheShadowSiege.wav"  = Id 8
+"3Dash-DS\Audio\MainLevels\SusConfusion.wav"  = Id 9
 Extra Levels :
-"3Dash-DS\Audio\MainLevels\AmpItUp.wav"  = Id 9
-"3Dash-DS\Audio\MainLevels\CosmicGrowl.wav"  = Id 10
-"3Dash-DS\Audio\MainLevels\MoonRaiders.wav"  = Id 11
+"3Dash-DS\Audio\MainLevels\AmpItUp.wav"  = Id 10
+"3Dash-DS\Audio\MainLevels\CosmicGrowl.wav"  = Id 11
+"3Dash-DS\Audio\MainLevels\MoonRaiders.wav"  = Id 12
 Editor Bonus Songs :
-Wil add later to laszy now :3
+"3Dash-DS\Audio\EditorSongs\BrightBattle.wav"  = Id 13
+"3Dash-DS\Audio\EditorSongs\Devastation.wav"  = Id 14
+"3Dash-DS\Audio\EditorSongs\GrassyArchipelago.wav"  = Id 15
+"3Dash-DS\Audio\EditorSongs\GrassyArchipelagoAtNight.wav"  = Id 16
+"3Dash-DS\Audio\EditorSongs\Icecastle Quarrel.wav"  = Id 17
+"3Dash-DS\Audio\EditorSongs\IceCore.wav"  = Id 18
+"3Dash-DS\Audio\EditorSongs\KingGloop.wav"  = Id 19
+"3Dash-DS\Audio\EditorSongs\LetTheHeistBegin(akaHexagonForce2).wav"  = Id 20
+"3Dash-DS\Audio\EditorSongs\Luminance.wav"  = Id 20
+"3Dash-DS\Audio\EditorSongs\MetalSoul.wav"  = Id 22
+"3Dash-DS\Audio\EditorSongs\Overpowered.wav"  = Id 23
+"3Dash-DS\Audio\EditorSongs\VolcanoMeltdown.wav"  = Id 24
+Sfx :
+"3Dash-DS\Audio\Sound Effects\ButtonClick.wav"  = Id 25
+"3Dash-DS\Audio\Sound Effects\Death.wav"  = Id 26
+"3Dash-DS\Audio\Sound Effects\End.wav"  = Id 27
+"3Dash-DS\Audio\Sound Effects\LevelPlay.wav"  = Id 28
