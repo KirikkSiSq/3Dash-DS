@@ -8,8 +8,6 @@
  * Maps each song ID to its WAV file path.
  * Used by the level database and audio system.
  *
- * IMPORTANT:
- * These are project-defined IDs, not NitroSDK SDAT sequence IDs.
  */
 
 typedef enum {
