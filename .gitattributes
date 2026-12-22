@@ -1,0 +1,21 @@
+# keep LF in everything the build runs (CRLF would break make / bash / python on Linux and in GitHub Actions)
+*.sh        text eol=lf
+Makefile    text eol=lf
+*.py        text eol=lf
+*.yml       text eol=lf
+*.c         text eol=lf
+*.h         text eol=lf
+*.s         text eol=lf
+*.ld        text eol=lf
+Dockerfile  text eol=lf
+*.bat       text eol=crlf
+# binary data must never be converted
+*.wav binary
+*.png binary
+*.ntft binary
+*.ntfp binary
+*.ntfi binary
+*.nsbtx binary
+*.nftr binary
+*.bin binary
+*.nds binary

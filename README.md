@@ -1,21 +1,20 @@
-# 3Dash-DS
-3Dash Recreated for the DS !
-## Contributors
-|Contributor|Role|
+# 3Dash DS
+
+Nintendo DS port of delugedrop's 3Dash. Levels are plain C files exported by the level editor, graphics/audio are
+the native DS files in `Graphics/` and `Audio/` (they end up unchanged in the ROM's NitroFS).
+
+## Build (pick one)
+| You have | Do |
 |---|---|
-|[Xamix](https://github.com/XamixGd)|Main Developer, Graphics and Music Adapter|
-|Claude|Coding and compiling|
+| a GitHub account | push the repo -> **Actions -> Build ROM -> artifact `3Dash-DS`** (`3Dash.nds`) |
+| Linux / macOS / WSL | `./build.sh` |
+| Docker (Windows, any OS) | `build-docker.bat` / `./build-docker.sh` |
+| the tools already | `make -j` (needs `arm-none-eabi-gcc`, `python3`, `python3-pil`) |
 
+The result is `3Dash.nds` (~170 MB because of the audio).
 
-   Original Game By DelugeDrop
-        and DelugeDrip
-        
- Songs by KevinMacleod and DJVI
- 
-(all of these songs are free to use)
+## Add a level
+Export from `tools/level-editor.html`, drop the `.c` in `Levels/`, build. Only that file is recompiled. See `BUILD.md`.
 
-This Game Was Made With No Profit In mind!
-
-If you paid to get this you got scammed!
-
-Thank You For Playing !
+## Layout
+`source/` game (ARM9/ARM7) - `Levels/` level C files - `Audio/` `Graphics/` NitroFS content - `tools/` ROM packer, level tools, editor
