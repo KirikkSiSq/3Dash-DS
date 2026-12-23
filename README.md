@@ -4,7 +4,7 @@
 |Contributor|Role|
 |---|---|
 |[Xamix](https://github.com/XamixGd)|Main Developer, Graphics and Music Adapter|
-|Claude|Coding and compiling|
+|Claude|Coding|
 
 
    Original Game By DelugeDrop
