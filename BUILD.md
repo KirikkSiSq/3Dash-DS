@@ -9,13 +9,6 @@ make -j$(nproc)      # -> 3Dash.nds  (NitroFS = dossiers Audio/ et Graphics/ du 
 make verify          # prouve (bot BFS) que chaque niveau est faisable avec la physique du jeu
 ```
 
-## Ajouter un niveau (compilation rapide)
-1. Dans l'éditeur (`tools/level-editor.html`, v12) : Export C -> enregistrer `MonNiveau.c`.
-2. Le copier dans `Levels/` (un fichier = un niveau, rien d'autre à modifier).
-3. `make -j` : `tools/mkregistry.py` l'enregistre tout seul, et **seul ce fichier** est recompilé
-   (chaque `Levels/*.c` devient son propre `build/obj/lvl_*.o`, les typedefs sont partagés via `Levels/LevelFormat.h`).
-4. Optionnel : ligne `// difficulty: 0..5` dans le .c (sinon estimée).
-
 Les sons : `Audio/AudioDatabase.h` (= ton ancien `Audio/SongsIds.c`) ; les IDs `AUDIO_*` sont utilisables dans `.audioId`.
 
 ## Textures et sons (tout est lu depuis le NitroFS)
