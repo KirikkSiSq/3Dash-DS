@@ -23,6 +23,36 @@ static u8 pm_read(u8 reg) {
     return REG_SPIDATA & 0xFF;
 }
 
+// ---- touch screen (TSC over SPI). Returns the pixel position using the calibration copied to main RAM by the firmware.
+static u16 tsc_read(u32 cmd) {
+    spi_wait(); REG_SPICNT = 0x8000 | 0x0800 | 0x0200 | 0x0001; REG_SPIDATA = cmd;
+    spi_wait(); REG_SPIDATA = 0; spi_wait(); u16 hi = REG_SPIDATA;
+    REG_SPICNT = 0x8000 | 0x0200 | 0x0001; REG_SPIDATA = 0; spi_wait(); u16 lo = REG_SPIDATA;
+    return ((hi & 0x7F) << 5) | (lo >> 3);
+}
+static int sdiv(int n, int d) {                       // the ARM7 has no divide instruction: shift-subtract
+    int neg = 0; if (n < 0) { n = -n; neg ^= 1; } if (d < 0) { d = -d; neg ^= 1; }
+    unsigned q = 0, r = 0;
+    for (int i = 31; i >= 0; i--) { r = (r << 1) | (((unsigned)n >> i) & 1); if (r >= (unsigned)d) { r -= d; q |= 1u << i; } }
+    return neg ? -(int)q : (int)q;
+}
+static int cal(int adc, int a1, int p1, int a2, int p2, int lo, int hi) {
+    int v = (a2 != a1) ? p1 + sdiv((adc - a1) * (p2 - p1), a2 - a1) : lo;
+    return v < lo ? lo : v > hi ? hi : v;
+}
+static u32 touch_poll(void) {
+    if (REG_EXTKEYIN & 0x40) return 0;                              // bit 6 = 0 while the pen is down
+    int x = 0, y = 0, n = 0;
+    for (int i = 0; i < 3; i++) { int rx = tsc_read(0xD1), ry = tsc_read(0x91); if (rx > 0 && ry > 0 && rx < 4095 && ry < 4095) { x += rx; y += ry; n++; } }
+    if (!n) return 0;
+    x = sdiv(x, n); y = sdiv(y, n);
+    volatile u16 *pd = (volatile u16*)0x027FFCD8; volatile u8 *pb = (volatile u8*)0x027FFCDC;   // firmware user settings: touch calibration
+    int ax1 = (s16)pd[0], ay1 = (s16)pd[1], ax2 = (s16)pd[3], ay2 = (s16)pd[4];
+    int px1 = pb[0], py1 = pb[1], px2 = pb[6], py2 = pb[7];
+    if (ax1 == ax2 || ay1 == ay2 || px1 == px2) { ax1 = 0x200; ay1 = 0x200; px1 = 32; py1 = 32; ax2 = 0xE00; ay2 = 0xE00; px2 = 224; py2 = 160; }
+    return 0x80000000u | (cal(x, ax1, px1, ax2, px2, 0, 255) << 8) | cal(y, ay1, py1, ay2, py2, 0, 191);
+}
+
 // ---- command handler (entries are 8 words: cmd, a, b, c, d, e)
 static void handle(u32 cmd, u32 a, u32 b, u32 c, u32 d, u32 e) {
     switch (cmd) {
@@ -34,6 +64,10 @@ static void handle(u32 cmd, u32 a, u32 b, u32 c, u32 d, u32 e) {
         CH_CNT(1) = 0x80000000u | (1u << 29) | (1u << 27) | (127u << 16) | (e & 0x7F);
         break;
     case CMD_STOP: CH_CNT(0) = 0; CH_CNT(1) = 0; break;
+    case CMD_VOL:             // a = music volume 0..127 (running stream)
+        if (CH_CNT(0) & 0x80000000u) CH_CNT(0) = (CH_CNT(0) & ~0x7Fu) | (a & 0x7F);
+        if (CH_CNT(1) & 0x80000000u) CH_CNT(1) = (CH_CNT(1) & ~0x7Fu) | (a & 0x7F);
+        break;
     case CMD_SFX: {           // a = left, b = right (0 = mono), c = words, d = timer, e = volume | channel << 8
         int ch = (e >> 8) & 15, vol = e & 0x7F;
         CH_CNT(ch) = 0; CH_SAD(ch) = a; CH_TMR(ch) = (u16)d; CH_PNT(ch) = 0; CH_LEN(ch) = c;
@@ -56,6 +90,7 @@ int main(void) {
     for (;;) {
         while (REG_VCOUNT != 192) ;
         MBOX[MB_XY] = REG_EXTKEYIN;
+        MBOX[MB_TOUCH] = touch_poll();
         while (tail != MBOX[6]) {
             volatile u32 *e = &MBOX[16 + (tail & 7) * 8];
             handle(e[0], e[1], e[2], e[3], e[4], e[5]);

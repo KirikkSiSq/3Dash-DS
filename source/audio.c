@@ -159,6 +159,9 @@ static void produce(int n) {
         ringL[ms.written & (RING - 1)] = l; ringR[ms.written & (RING - 1)] = r; ms.written++;
     }
 }
+static int g_vol = 100;                                       // master volume 0..100 (percent)
+void audio_set_volume(int pct) { if (pct < 0) pct = 0; if (pct > 100) pct = 100; g_vol = pct; send(CMD_VOL, 100 * pct / 100, 0, 0, 0, 0); }
+int audio_get_volume(void) { return g_vol; }
 static void stream_start_at(u32 sample) {
     send(CMD_STOP, 0, 0, 0, 0, 0);
     int bpf = ms.w.ch * (ms.w.bits / 8);
@@ -170,7 +173,7 @@ static void stream_start_at(u32 sample) {
     for (int i = 0; i < 4; i++) produce(2048);                  // pre-fill ~8192 samples
     u32 div = 16756991 / (u32)ms.w.rate; ms.timer = 0x10000 - div;
     ms.spf_q16 = ((u64)16756991 * 65536 * 10000) / ((u64)div * 598261);
-    send(CMD_STREAM, (u32)ringL, (u32)ringR, RING / 2, ms.timer, 100);
+    send(CMD_STREAM, (u32)ringL, (u32)ringR, RING / 2, ms.timer, 100 * g_vol / 100);
     ms.active = 1; ms.paused = 0;
 }
 void music_play(int audioId, int loop) {
@@ -219,7 +222,7 @@ static void sfx_load(int slot) {
 }
 void sfx_play(int audioId) {
     for (int i = 0; i < 4; i++) if (sfx_ids[i] == audioId && sfx[i].words)
-        send(CMD_SFX, sfx[i].l, sfx[i].r, sfx[i].words, sfx[i].timer, 110 | (sfx[i].ch << 8));
+        send(CMD_SFX, sfx[i].l, sfx[i].r, sfx[i].words, sfx[i].timer, (110 * g_vol / 100) | (sfx[i].ch << 8));
 }
 void audio_init(void) {
     REG_EXMEMCNT &= ~(1 << 11);                                   // give the card slot to the ARM9

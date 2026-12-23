@@ -3,10 +3,11 @@
 #include "tex.h"
 #include "texdec.h"
 #include "audio.h"
+#include "assets.h"
 
 Tex tex[TEX_COUNT];
 u16 icon_px[ICON_COUNT][32 * 32]; u8 icon_w[ICON_COUNT], icon_h[ICON_COUNT];
-u16 img_sky[3][256 * 192];
+u16 img_sky[3][256 * 192]; u16 img_pause[256 * 192]; u8 btn_corner[64], btn_fill_a;
 u16 img_logo[256 * 192]; u8 img_logo_a[256 * 192];
 
 #define VRAM_TEX ((volatile u16*)0x06820000)     // bank B (LCD view) -> texture slot 0
@@ -53,7 +54,7 @@ void tex_init(void) {
     if (load_ntf("Graphics/GamePlay/BlockFill", TF_A5I3, 32, 32, 0, &s, &pb)) upload(TEX_BLOCKFILL, &s, pb, 1);
     if (load_ntf("Graphics/GamePlay/YellowGravPortal", TF_COMP, 32, 32, 0, &s, &pb)) upload(TEX_GRAVY, &s, pb, 1);
     if (load_ntf("Graphics/GamePlay/BlueGravPortal", TF_COMP, 32, 32, 0, &s, &pb)) upload(TEX_GRAVB, &s, pb, 1);
-    if (load_ntf("Graphics/GamePlay/PracticeCheckPnt", TF_16COL, 16, 16, 1, &s, &pb)) { upload(TEX_CHECK, &s, pb, 1); to_icon(ICON_CHECK, &s); }
+    if (load_ntf("Graphics/GamePlay/PracticeCheckPnt", TF_COMP, 16, 16, 0, &s, &pb)) { upload(TEX_CHECK, &s, pb, 1); to_icon(ICON_CHECK, &s); }
     if (load_ntf("Graphics/GamePlay/SpikeTexture", TF_COMP, 32, 32, 0, &s, &pb)) upload(TEX_SPIKE, &s, pb, 1);
     // the grounds are 256x192 4x4-compressed pictures: uploaded as 256x256 textures (rows 0..191 are valid), T never repeats
     static const char *const gname[3] = { "Graphics/Shared/Ground", "Graphics/Shared/Ground2", "Graphics/Shared/Ground3" };
@@ -66,6 +67,16 @@ void tex_init(void) {
         tex[TEX_GROUND + g].param = (to >> 3) | (1u << 16) | (5u << 20) | (5u << 23) | ((u32)TF_COMP << 26);
         tex[TEX_GROUND + g].pal = po >> 4;
     }
+    // sky box walls: 256x192 4-colour pictures uploaded as 256x256 textures (S repeats, T never does)
+    static const char *const kname[3] = { "Graphics/Shared/SkyBox", "Graphics/Shared/SkyBox2", "Graphics/Shared/SkyBox3" };
+    for (int k = 0; k < 3; k++) if (load_ntf(kname[k], TF_4COL, 256, 192, 0, &s, &pb)) {
+        tex_off = (tex_off + 31) & ~31u; pal_off = (pal_off + 15) & ~15u; u32 to = tex_off, po = pal_off;
+        vput(VRAM_TEX + to / 2, s.data, 256 * 192 / 4); vput(VRAM_PAL + po / 2, s.pal, pb);
+        tex_off += 256 * 256 / 4; pal_off += pb;
+        tex[TEX_SKY + k].w = 256; tex[TEX_SKY + k].h = 192;
+        tex[TEX_SKY + k].param = (to >> 3) | (1u << 16) | (5u << 20) | (5u << 23) | ((u32)TF_4COL << 26);
+        tex[TEX_SKY + k].pal = po >> 3;
+    }
     // NSBTX archives
     u32 n = nfs_load("Graphics/GamePlay/Orbs/Orbs.nsbtx", f_nsb, sizeof f_nsb);
     TexSrc t[8]; u32 pbs[8];
@@ -75,9 +86,18 @@ void tex_init(void) {
         for (int i = 0; i < 5; i++) { upload(ids[i], &t[i], pbs[i], 1); if (ic[i] >= 0) to_icon(ic[i], &t[i]); }
     }
     n = nfs_load("Graphics/Shared/PlayerTextures.nsbtx", f_nsb, sizeof f_nsb);
-    if (n && nsbtx_parse(f_nsb, n, t, pbs, 8) >= 1) { upload(TEX_PLAYER, &t[0], pbs[0], 1); to_icon(ICON_CUBE, &t[0]); }
+    if (n && nsbtx_parse(f_nsb, n, t, pbs, 8) >= 1) { upload(TEX_PLAYER, &t[0], pbs[0], 1); to_icon(ICON_CUBE, &t[0]); if (nsbtx_parse(f_nsb, n, t, pbs, 8) >= 2) upload(TEX_PLAYER2, &t[1], pbs[1], 1); }
     n = nfs_load("Graphics/Menu/DifficultyFaces.nsbtx", f_nsb, sizeof f_nsb);
     if (n && nsbtx_parse(f_nsb, n, t, pbs, 8) >= 6) for (int i = 0; i < 6; i++) to_icon(ICON_FACE0 + i, &t[i]);
+    // 2D interface pieces
+    if (load_ntf("Graphics/Menu/Arrow", TF_A5I3, 16, 16, 0, &s, &pb)) to_icon(ICON_ARROW, &s);
+    if (load_ntf("Graphics/Shared/Slider", TF_A5I3, 16, 16, 0, &s, &pb)) to_icon(ICON_SLIDER, &s);
+    if (load_ntf("Graphics/Shared/SoundIcon", TF_COMP, 16, 16, 0, &s, &pb)) to_icon(ICON_SOUND, &s);
+    if (load_ntf("Graphics/Shared/PauseScreen", TF_COMP, 256, 192, 0, &s, &pb)) tex_decode(&s, img_pause);
+    if (load_ntf("Graphics/Menu/MenuBotton/MenuButton1", TF_A5I3, 8, 8, 0, &s, &pb)) for (int i = 0; i < 64; i++) btn_corner[i] = f_dat[i] >> 3;   // alpha 0..31 of the rounded corner
+    if (load_ntf("Graphics/Menu/MenuBotton/MenuButton2", TF_A5I3, 8, 8, 0, &s, &pb)) btn_fill_a = f_dat[0] >> 3;
+    for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) { icon_px[ICON_EGG][j * 8 + i] = egg_px[j * 8 + i]; }
+    icon_w[ICON_EGG] = icon_h[ICON_EGG] = 8;
     // 2D layers: SkyBox / SkyBox2 (tinted later), Logo
     static const char *const sname[3] = { "Graphics/Shared/SkyBox", "Graphics/Shared/SkyBox2", "Graphics/Shared/SkyBox3" };
     for (int k = 0; k < 3; k++) if (load_ntf(sname[k], TF_4COL, 256, 192, 0, &s, &pb)) tex_decode(&s, img_sky[k]);

@@ -36,6 +36,15 @@ hdr.append("extern const unsigned char font_px[%d]; extern const signed char fon
 arr('sin_tab','short',[int(round(math.sin(math.radians(d))*4096)) for d in range(360)],18)
 hdr.append("extern const short sin_tab[360];")
 
+# ---------- easter egg icon (8x8 PNG, only exists as a PNG in the repo) ----------
+from PIL import Image
+im=Image.open('Graphics/Menu/Pngs/EasterEgg.png').convert('RGBA')
+egg=[]
+for y in range(8):
+    for x in range(8):
+        r,g,b,a=im.getpixel((x,y)); egg.append(((r>>3)|((g>>3)<<5)|((b>>3)<<10)|0x8000) if a>127 else 0)
+arr('egg_px','unsigned short',egg,8)
+hdr.append("extern const unsigned short egg_px[64];")
 hdr.append("#endif")
 open('build/assets.c','w').write('\n'.join(out)+'\n')
 open('build/assets.h','w').write('\n'.join(hdr)+'\n')

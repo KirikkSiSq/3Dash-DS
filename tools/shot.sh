@@ -11,6 +11,7 @@ for s in "${ST[@]}"; do
    wait:*) sleep ${s#wait:};;
    key:*) xdotool key --delay 80 ${s#key:};;
    hold:*) k=${s#hold:}; xdotool keydown ${k%%:*}; sleep ${k#*:}; xdotool keyup ${k%%:*};;
+   click:*) IFS=: read -r _ cx cy <<< "$s"; xdotool mousemove $((192+cx)) $((400+cy)) mousedown 1; sleep 0.4; xdotool mouseup 1;;
    shot:*) import -window root /tmp/shots/'"$1"'_${s#shot:}.png;;
   esac
 done
